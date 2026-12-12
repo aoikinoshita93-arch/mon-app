@@ -1,21 +1,55 @@
-// Garde une copie de l'app dans le téléphone pour l'ouvrir sans réseau
-const CACHE = "espagnol-v1";
-const FICHIERS = ["./", "index.html", "manifest.json", "icone-192.png", "icone-512.png"];
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)));
+const CACHE_NAME = "espagnol-offline-v2";
+
+const FILES_TO_CACHE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icone-192.png",
+  "./icone-512.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(FILES_TO_CACHE))
+      .then(() => self.skipWaiting())
+  );
 });
 
-// On sert la copie tout de suite, puis on la met à jour si le réseau répond
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const copie = await c.match(e.request);
-    const reseau = fetch(e.request).then(r => {
-      if (r.ok) c.put(e.request, r.clone());
-      return r;
-    });
-    if (copie) { e.waitUntil(reseau.catch(() => {})); return copie; }
-    return reseau;
-  }));
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  // Ne gérer que les fichiers de notre application
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(request).then((cachedResponse) => {
+      if (cachedResponse) return cachedResponse;
+
+      return fetch(request).catch(() => {
+        if (request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+        return Response.error();
+      });
+    })
+  );
+});
+                      
