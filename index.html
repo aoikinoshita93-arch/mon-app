@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon app d'espagnol</title>
+<style>
+body { text-align: center; font-family: sans-serif; background: #e8f5e9; }
+#mot { font-size: 48px; font-weight: bold; }
+button { font-size: 22px; padding: 14px 24px; margin: 6px; border: none; border-radius: 16px; background: green; color: white; }
+</style>
+</head>
+<body>
+<h1>Mon app d'espagnol</h1>
+<p id="mot">bonjour</p>
+<button>Traduire</button>
+<button id="suivant">Suivant</button>
+
+<script>
+const mot = document.getElementById("mot");
+const bouton = document.querySelector("button");
+const suivant = document.getElementById("suivant");
+
+const mots = [["bonjour","hola"], ["merci","gracias"], ["maison","casa"]];
+let i = 0;
+
+bouton.onclick = function () {
+  mot.textContent = mots[i][1];
+};
+
+suivant.onclick = function () {
+  i = (i + 1) % mots.length;
+  mot.textContent = mots[i][0];
+};
+</script>
+</body>
+</html>
