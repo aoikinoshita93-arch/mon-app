@@ -18,7 +18,6 @@ button { font-size: 22px; padding: 14px 24px; margin: 6px; border: none; border-
 <button>Traduire</button>
 <button id="suivant">Suivant</button>
 
-<script>
 const mot = document.getElementById("mot");
 const bouton = document.querySelector("button");
 const suivant = document.getElementById("suivant");
@@ -34,6 +33,7 @@ suivant.onclick = function () {
   i = (i + 1) % mots.length;
   mot.textContent = mots[i][0];
 };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
